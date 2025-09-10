@@ -1,11 +1,8 @@
-﻿using System;
-using System.Threading.Tasks;
-using api_rest.Domain.Models;
+﻿using api_rest.Domain.Models;
 
-namespace api_rest.Domain.Services
+namespace api_rest.Domain.Services;
+
+public interface IUserService
 {
-    public interface IUserService
-    {
-        Task<User> FirstOrDefaultAsync(String login, String password);
-    }
+    Task<User?> FirstOrDefaultAsync(string login, string password);
 }
