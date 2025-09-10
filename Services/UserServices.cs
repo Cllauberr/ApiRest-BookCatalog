@@ -1,23 +1,20 @@
-﻿using System;
-using System.Threading.Tasks;
-using api_rest.Domain.Models;
+﻿using api_rest.Domain.Models;
 using api_rest.Domain.Services;
 using api_rest.Domain.Repositories;
 
-namespace api_rest.Services
+namespace api_rest.Services;
+
+public class UserService : IUserService
 {
-    public class UserService : IUserService
+    private readonly IUserRepository _userRepository;
+
+    public UserService(IUserRepository userRepository)
     {
-        private readonly IUserRepository _userRepository;
+        _userRepository = userRepository;
+    }
 
-        public UserService(IUserRepository userRepository)
-        {
-            _userRepository = userRepository;
-        }
-
-        public async Task<User> FirstOrDefaultAsync(String login, String password)
-        {
-            return await _userRepository.FirstOrDefaultAsync(login, password);
-        }
+    public async Task<User?> FirstOrDefaultAsync(string login, string password)
+    {
+        return await _userRepository.FirstOrDefaultAsync(login, password);
     }
 }
