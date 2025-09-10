@@ -43,7 +43,7 @@ namespace api_rest.Persistence.Context
                     UnitOfBook = EUnitOfBook.romance,
                     CategoryId = 100,
                 },
-               
+
                 new Product
                 {
                     Id = 101,
@@ -59,12 +59,18 @@ namespace api_rest.Persistence.Context
             builder.Entity<User>().Property(p => p.Id).IsRequired().ValueGeneratedOnAdd();
             builder.Entity<User>().Property(p => p.Login).IsRequired().HasMaxLength(50);
             builder.Entity<User>().Property(p => p.Password).IsRequired().HasMaxLength(10);
-            
+
             builder.Entity<User>().HasData
             (
                 new User
                 {
                     Id = 100,
+                    Login = "admin@admin.com",
+                    Password = "123456",
+                },
+                new User
+                {
+                    Id = 101,
                     Login = "Clauber",
                     Password = "1234",
                 }
