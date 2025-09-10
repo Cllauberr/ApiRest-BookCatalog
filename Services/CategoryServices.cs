@@ -24,7 +24,7 @@ namespace api_rest.Services
             return await _categoryRepository.ListAsync();
         }
 
-        public async Task<Category> FindByIdAsync(int id)
+        public async Task<Category?> FindByIdAsync(int id)
         {
             return await _categoryRepository.FindByIdAsync(id);
         }
