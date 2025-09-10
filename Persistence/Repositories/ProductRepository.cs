@@ -24,7 +24,7 @@ namespace api_rest.Persistence.Repositories
             return await _context.Products.Where(x => x.UnitOfBook.HasFlag(book)).ToListAsync();
         }
 
-        public async Task<Product> FindByIdAsync(int id)
+        public async Task<Product?> FindByIdAsync(int id)
         {
             return await _context.Products.FindAsync(id);
         }
