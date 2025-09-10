@@ -1,8 +1,7 @@
-﻿namespace api_rest.Resources
+﻿namespace api_rest.Resources;
+
+public class CategoryResource
 {
-    public class CategoryResource
-    {
-        public int Id { get; set; }
-        public string Name { get; set; }
-    }
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
 }

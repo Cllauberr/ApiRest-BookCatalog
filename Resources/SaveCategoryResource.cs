@@ -1,11 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace api_rest.Resources
+namespace api_rest.Resources;
+
+public class SaveCategoryResource
 {
-    public class SaveCategoryResource
-    {
-        [Required]
-        [MaxLength(20)]
-        public string Name { get; set; }
-    }
+    [Required]
+    [MaxLength(20)]
+    public string Name { get; set; } = string.Empty;
 }

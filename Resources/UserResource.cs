@@ -1,9 +1,8 @@
-﻿namespace api_rest.Resources
+﻿namespace api_rest.Resources;
+
+public class UserResource
 {
-    public class UserResource
-    {
-        public int Id { get; set; }
-        public string Login { get; set; }
-        public string Password { get; set; }
-    }
+    public int Id { get; set; }
+    public string Login { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
 }
