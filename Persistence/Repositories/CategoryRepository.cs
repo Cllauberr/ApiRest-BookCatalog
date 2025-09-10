@@ -22,7 +22,7 @@ namespace api_rest.Persistence.Repositories
             await _context.Categories.AddAsync(category);
         }
 
-        public async Task<Category> FindByIdAsync(int id)
+        public async Task<Category?> FindByIdAsync(int id)
         {
             return await _context.Categories.FindAsync(id);
         }
