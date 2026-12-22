@@ -32,7 +32,7 @@ resolvidos até haver validação no ambiente alvo.
 | Segredos | Chave JWT nova em User Secrets; nenhuma chave versionada | Secret store do hosting |
 | Runtime .NET | .NET 10; SDK 10.0.405 e runtime 10.0.16 instalados | Confirmar o patch no hosting |
 | Testes | Unitários, integração com PostgreSQL e um fluxo Playwright passam localmente | Sem auditoria automatizada de acessibilidade nem teste de carga |
-| CI | Workflow cobre backend, contrato e web | Nunca executado: o repositório local não foi enviado ao remoto |
+| CI | Backend, contrato, web e fluxo ponta a ponta passam no GitHub Actions (branch `testalume`) | Sem pipeline de deploy |
 | Identidade | ASP.NET Core Identity, sessão revogável, TOTP; módulos legados removidos | Provedor de e-mail, persistência das chaves de Data Protection, limite por IP atrás do BFF |
 | Sessão da web | BFF com cookie `HttpOnly` e tokens em memória do servidor | Armazenamento compartilhado antes de mais de uma instância |
 | OpenAPI | Rascunho 0.7 implementado; teste compara as rotas | Revisão formal dos schemas |

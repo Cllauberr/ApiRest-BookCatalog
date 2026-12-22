@@ -14,7 +14,8 @@ e produção continuam fechados.
 - categoria não publicável também retira seus recursos do catálogo público;
 - passos e fontes são gravados como documento JSON por versão, não em tabelas;
 - recursos arquivados não têm listagem na interface para restauração;
-- o CI foi escrito, mas não executado: nada foi enviado ao repositório remoto.
+- o CI do backend e da web passou em 22/12/2026, no branch `testalume` de
+  `Cllauberr/ApiRest-BookCatalog`.
 
 ## O que a aprovação autoriza
 
