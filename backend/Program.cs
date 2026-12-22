@@ -4,18 +4,13 @@ using api_rest.Modules.Catalog;
 using api_rest.Modules.Identity;
 using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerUI;
-using System.Text.Json.Serialization;
+using api_rest.Infrastructure.Api;
 using System.Reflection;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
-    {
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-    });
+builder.Services.AddApiConventions();
 
 // Database
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -36,7 +31,6 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddCatalogModule();
 builder.Services.AddIdentityModule(builder.Configuration);
-builder.Services.AddProblemDetails();
 
 // Swagger/OpenAPI
 builder.Services.AddEndpointsApiExplorer();
@@ -126,16 +120,13 @@ app.UseSwaggerUI(c =>
     c.SupportedSubmitMethods(SubmitMethod.Get, SubmitMethod.Post, SubmitMethod.Put, SubmitMethod.Delete, SubmitMethod.Patch);
 });
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseDeveloperExceptionPage();
-}
-
-app.UseStaticFiles();
-app.UseCors();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program;
