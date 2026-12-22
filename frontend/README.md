@@ -1,5 +1,8 @@
 # TESTALUME Frontend
 
+> **Legado, mantido só como referência.** As rotas que esta aplicação chama
+> foram retiradas da API. A aplicação atual está em [`../web`](../web/README.md).
+
 Cópia inicial do Frontend legado antes da migração.
 
 ## Estado atual

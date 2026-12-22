@@ -1,56 +1,61 @@
 # TESTALUME Backend
 
-Cópia inicial do catálogo de livros existente.
+ASP.NET Core Web API em .NET 10, monólito modular sobre PostgreSQL.
 
-## Estado atual
+## Organização
 
-- .NET 10;
-- ASP.NET Core Web API;
-- PostgreSQL como único provider de runtime;
-- Entity Framework Core;
-- JWT Bearer;
-- Swagger/Swashbuckle.
+| Pasta | Responsabilidade |
+|---|---|
+| `Modules/Identity` | Contas, sessão com refresh rotativo, TOTP (ASP.NET Core Identity) |
+| `Modules/Authorization` | Papéis e permissões por módulo, concessões auditadas |
+| `Modules/Library` | Categorias, recursos, versões, revisão, apelações e disponibilidade |
+| `Infrastructure` | EF Core, `ProblemDetails`, paginação |
 
-## Organização modular (transição)
+Contrato: [`../contracts/testalume-api-v1.draft.yaml`](../contracts/testalume-api-v1.draft.yaml).
+Um teste falha se as rotas implementadas divergirem dele.
 
-- `Identity` está organizada em `Modules/Identity`, com API, aplicação, domínio e infraestrutura;
-- `Catalog` está organizada em `Modules/Catalog`, com API, aplicação, domínio e infraestrutura;
-- `AppDbContext` e `BaseRepository` ficam na infraestrutura compartilhada em `Infrastructure/Persistence`;
-- helpers de API específicos ficam nos módulos; validação compartilhada de `ModelState` fica em `Infrastructure/Api`;
-- os mapeamentos EF de `Catalog` e `Identity` ficam junto às respectivas infraestruturas;
-- os namespaces persistentes do EF e os arquivos de migration permanecem estáveis nesta etapa.
-- a extração do restante será gradual para preservar rotas, modelo de dados e comportamento.
+## Configuração local
 
-## Persistência e migrations
+A API só executa em `Development`, porque ainda não há provedor de e-mail.
 
-- connection string local configurada via User Secrets em `ConnectionStrings:DefaultConnection` (fora do repositório);
-- aplicar migrations explicitamente com `dotnet ef database update`;
-- migration inicial aplicada ao banco local `testalume`; migrations futuras continuam explícitas;
-- em `Development`, a API usa `SslMode=Prefer`; nos demais ambientes, exige SSL;
-- não importar nem remover o banco SQLite legado sem plano de migração de dados aprovado.
-- a migration inicial não inclui contas ou registros de demonstração do catálogo de livros;
-- usuários precisarão ser provisionados por um fluxo de identidade antes de autenticar.
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<connection string>"
+dotnet user-secrets set SecurityKey "<valor aleatório com 32 bytes ou mais>"
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+dotnet ef database update
+dotnet run
+```
+
+O Swagger fica em `http://localhost:5000/swagger`. Os e-mails simulados são
+gravados em `.local/emails/` (ignorada pelo Git, pois contém tokens).
+
+## Administração
+
+Crie e confirme a conta pela aplicação e depois conceda o papel:
+
+```powershell
+dotnet run -- admin grant-role <email> <Contributor|Reviewer|EditorialAdmin> test-case-library "<motivo>"
+dotnet run -- admin grant-role <email> PlatformAdmin global "<motivo>"
+dotnet run -- admin grant-permission <email> <review.approve|review.reject|review.request-changes|appeal.decide> test-case-library "<motivo>"
+dotnet run -- admin revoke-role <email> <papel> <módulo|global> "<motivo>"
+dotnet run -- admin reset-mfa <email> "<motivo>"
+```
+
+`EditorialAdmin` e `PlatformAdmin` não exercem nenhuma permissão até ativar o
+segundo fator. Autores não revisam as próprias versões.
 
 ## Testes
 
-Execute os testes unitários com:
-
 ```powershell
-dotnet test .\tests\Testalume.UnitTests\Testalume.UnitTests.csproj
+.\scripts\test.ps1
 ```
 
-Os testes unitários verificam a composição dos módulos e os mapeamentos do EF Core sem abrir conexão com o banco. O workflow `../.github/workflows/backend-ci.yml` executa as suítes unitária e de integração em cada push e pull request.
+Usa o PostgreSQL local e **apaga e recria** o banco
+`testalume_integration_tests`; outros nomes são recusados.
 
-Os testes de integração ficam em `tests/Testalume.IntegrationTests` e exigem uma instância PostgreSQL descartável. Configure `TESTALUME_TEST_DATABASE_CONNECTIONSTRING` apontando exclusivamente para o banco `testalume_integration_tests`; o teste rejeita outros nomes de banco. O CI provisiona um PostgreSQL temporário. Para executá-los localmente:
+## Limitações antes do staging
 
-```powershell
-dotnet test .\tests\Testalume.IntegrationTests\Testalume.IntegrationTests.csproj --configuration Release
-```
-
-## Próximo trabalho
-
-- continuar a extração gradual dos componentes para os módulos;
-- aprovar o modelo do domínio TESTALUME antes de substituir o catálogo legado;
-- publicar o contrato OpenAPI aprovado em `contracts/`.
-
-Não representa a aplicação final.
+- provedor de e-mail e chaves de Data Protection persistidas;
+- limite de requisições por IP, que atrás do BFF é compartilhado por todos;
+- convite de coautor e concessão de papéis pela interface não existem;
+- privacidade, retenção e hospedagem continuam pendentes.

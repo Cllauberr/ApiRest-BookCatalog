@@ -1,6 +1,20 @@
 # TESTALUME | Plano da Fase 1 para aprovação
 
-**Status:** aguardando aprovação; nada aqui está autorizado ainda
+**Status:** aprovado em 22/12/2026 para o ambiente local; incrementos 0 a 6 implementados
+
+A aprovação foi a resposta "vamos seguir para o proximo passo planejado [...]
+continue com o plano" à apresentação deste plano, sem ajustes. Gates de staging
+e produção continuam fechados.
+
+## Desvios e lacunas na implementação
+
+- o cadastro pede só o e-mail; a senha é definida na confirmação, para que
+  ninguém registre a conta de outra pessoa com uma senha própria;
+- `GET` de categorias ganhou `includeUnpublished` para a administração;
+- categoria não publicável também retira seus recursos do catálogo público;
+- passos e fontes são gravados como documento JSON por versão, não em tabelas;
+- recursos arquivados não têm listagem na interface para restauração;
+- o CI foi escrito, mas não executado: nada foi enviado ao repositório remoto.
 
 ## O que a aprovação autoriza
 

@@ -23,19 +23,19 @@
 ## Atualização do monorepo TESTALUME
 
 A tabela acima registra riscos observados nos repositórios legados. Esta
-atualização separa o estado verificado do novo monorepo em 17 de dezembro de
-2026; ela não considera os riscos resolvidos até haver validação no ambiente
-alvo.
+atualização separa o estado verificado do novo monorepo em 22 de dezembro de
+2026, após a implementação local da primeira fatia; ela não considera os riscos
+resolvidos até haver validação no ambiente alvo.
 
 | Área | Estado verificado | Lacuna ou risco restante |
 |---|---|---|
-| Runtime .NET | Projetos usam .NET 10; política oficial mantém .NET 10 LTS e .NET 11 STS ativos até 14/11/2028; runtime local está em 10.0.15 | Manter .NET 10; atualizar local/CI/hosting para patch suportado 10.0.16 antes da validação compartilhada |
-| Testes do Backend | 5 testes unitários passam; o projeto de integração compila sem avisos | A integração PostgreSQL não foi executada localmente; o CI remoto ainda precisa rodar |
-| CI | Workflow inicial do Backend com serviço PostgreSQL temporário está no worktree | Os arquivos do repositório aparecem como não rastreados e não há execução remota validada; não há pipelines independentes de Frontend, contratos ou deploy |
-| CORS | `Program.cs` chama `UseCors()`; CRA local usa proxy para `http://localhost:5000` | Não foi localizada configuração `AddCors` nem política por ambiente. Diretriz aprovada: preservar o proxy local; para chamadas diretas do browser, usar allowlist explícita por ambiente, sem wildcard e sem credenciais enquanto a autenticação for Bearer; origins de staging/produção seguem pendentes |
-| OpenAPI | Swagger está configurado no Backend; baseline `/api/v1`, paginação limitada e ProblemDetails RFC 9457 aprovados; versão 0.6 candidata inclui DTOs, paginação, concorrência e identidade | Aprovar paths, schemas, visibilidade de taxonomia, sessão/MFA e autorização por rota; gerar contrato em `contracts/`; controllers atuais são legado |
-| Identidade | Identidade nova ASP.NET Core Identity/JWT; matriz RBAC+recurso e catálogo mínimo de permissões aprovados como base; contas novas ganham `Member` após e-mail verificado | O código atual ainda usa `User`, PBKDF2 e JWT customizados, sem compatibilidade legada. Faltam desenho de retirada dos endpoints antigos, mapeamento endpoint-permissão e implementação |
-| Integração de autenticação | Diretriz futura sem contas/hashes/JWT legados; autorização consulta tabelas canônicas por requisição | Frontend legado chama `api/authentication/`; Backend expõe `api/Authentication/login` e armazena token em `localStorage`; não é contrato do novo domínio nem será reutilizado automaticamente |
-| Persistência | PostgreSQL local `testalume` com migration inicial aplicada; SQLite legado íntegro e preservado, sem importação automática | Hosting, frequência/retenção/RPO/RTO e teste de restauração compartilhado pendentes; eventual reintrodução de conteúdo exige processo e autorização explícitos |
-| Staging | Desenvolvimento permanece local; Azure App Service + PostgreSQL Flexible Server + Key Vault e região Brazil South foram registrados apenas como candidatos | Confirmar jurisdição, disponibilidade por serviço/SKU, custo, isolamento, HTTPS, dados sintéticos, secret store, CORS conforme topologia, MFA e backup/restore testado |
-| Frontend | Monorepo ainda contém React 17/Create React App/JavaScript | Direção escolhida: manter CRA como referência e criar Next.js/TypeScript incrementalmente; contrato/domínio da primeira fatia, sessão e aprovação explícita do plano são gates antes de iniciar; não há specs observadas |
+| Segredos | Chave JWT nova em User Secrets; nenhuma chave versionada | Secret store do hosting |
+| Runtime .NET | .NET 10; SDK 10.0.405 e runtime 10.0.16 instalados | Confirmar o patch no hosting |
+| Testes | Unitários, integração com PostgreSQL e um fluxo Playwright passam localmente | Sem auditoria automatizada de acessibilidade nem teste de carga |
+| CI | Workflow cobre backend, contrato e web | Nunca executado: o repositório local não foi enviado ao remoto |
+| Identidade | ASP.NET Core Identity, sessão revogável, TOTP; módulos legados removidos | Provedor de e-mail, persistência das chaves de Data Protection, limite por IP atrás do BFF |
+| Sessão da web | BFF com cookie `HttpOnly` e tokens em memória do servidor | Armazenamento compartilhado antes de mais de uma instância |
+| OpenAPI | Rascunho 0.7 implementado; teste compara as rotas | Revisão formal dos schemas |
+| Persistência | Migrations aplicadas no banco local; eventos de revisão e auditoria append-only | Backup automático, restauração, RPO/RTO |
+| Staging | Nenhum ambiente; a API recusa executar fora de `Development` | Hospedagem, jurisdição, retenção e custo |
+| Frontend | Next.js em `web/`; CRA preservado, sem funcionar com a API nova | Listagem de recursos arquivados |
