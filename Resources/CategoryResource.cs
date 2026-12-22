@@ -1,7 +1,8 @@
 ﻿namespace api_rest.Resources;
 
-public class CategoryResource
+/// <summary>Representa uma categoria retornada pela API.</summary>
+public sealed record CategoryResource
 {
-    public int Id { get; set; }
-    public string Name { get; set; } = string.Empty;
+    public int Id { get; init; }
+    public string Name { get; init; } = string.Empty;
 }

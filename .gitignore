@@ -2,3 +2,19 @@ obj/
 bin/
 .vs/
 .vscode/
+
+# SQLite local database
+*.db
+*.db-shm
+*.db-wal
+
+# Local environment secrets
+.env
+appsettings.*.Local.json
+
+# Testalume local messages and web build artifacts
+.local/
+web/node_modules/
+web/.next/
+web/playwright-report/
+web/test-results/

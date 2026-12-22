@@ -3,6 +3,7 @@ using api_rest.Domain.Models;
 using api_rest.Domain.Helpers;
 using api_rest.Domain.Services;
 using System.Collections.Generic;
+using System.Threading;
 using api_rest.Domain.Repositories;
 
 namespace api_rest.Services
@@ -16,19 +17,19 @@ namespace api_rest.Services
             _productRepository = productRepository;
         }
        
-        public async Task<IEnumerable<Product>> ListAsync()
+        public async Task<IEnumerable<Product>> ListAsync(CancellationToken cancellationToken)
         {
-            return await _productRepository.ListAsync();
+            return await _productRepository.ListAsync(cancellationToken);
         }
 
-        public async Task<Product?> FindByIdAsync(int id)
+        public async Task<Product?> FindByIdAsync(int id, CancellationToken cancellationToken)
         {
-            return await _productRepository.FindByIdAsync(id);
+            return await _productRepository.FindByIdAsync(id, cancellationToken);
         }
 
-        public async Task<IEnumerable<Product>> FindByPlatformAsync(EUnitOfBook platform)
+        public async Task<IEnumerable<Product>> FindByPlatformAsync(EUnitOfBook platform, CancellationToken cancellationToken)
         {
-            return await _productRepository.FindByPlatformAsync(platform);
+            return await _productRepository.FindByPlatformAsync(platform, cancellationToken);
         }
 
     }

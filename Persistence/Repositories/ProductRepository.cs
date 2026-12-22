@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using api_rest.Domain.Repositories;
 using api_rest.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
+using System.Threading;
 
 namespace api_rest.Persistence.Repositories
 {
@@ -13,20 +14,29 @@ namespace api_rest.Persistence.Repositories
     {
         public ProductRepository(AppDbContext context) : base(context){ }
 
-        public async Task<IEnumerable<Product>> ListAsync()
+        public async Task<IEnumerable<Product>> ListAsync(CancellationToken cancellationToken)
         {
-            return await _context.Products.Include(p => p.Category)
-                                          .ToListAsync();
+            return await _context.Products
+                .AsNoTracking()
+                .Include(product => product.Category)
+                .ToListAsync(cancellationToken);
         }
         
-        public async Task<IEnumerable<Product>> FindByPlatformAsync(EUnitOfBook book)
+        public async Task<IEnumerable<Product>> FindByPlatformAsync(EUnitOfBook book, CancellationToken cancellationToken)
         {
-            return await _context.Products.Where(x => x.UnitOfBook.HasFlag(book)).ToListAsync();
+            return await _context.Products
+                .AsNoTracking()
+                .Include(product => product.Category)
+                .Where(product => product.UnitOfBook == book)
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<Product?> FindByIdAsync(int id)
+        public async Task<Product?> FindByIdAsync(int id, CancellationToken cancellationToken)
         {
-            return await _context.Products.FindAsync(id);
+            return await _context.Products
+                .AsNoTracking()
+                .Include(product => product.Category)
+                .FirstOrDefaultAsync(product => product.Id == id, cancellationToken);
         }
     }
 

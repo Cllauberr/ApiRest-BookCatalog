@@ -9,6 +9,7 @@ namespace api_rest.Persistence.Context
         public DbSet<Category> Categories { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<User> Users { get; set; }
+        public DbSet<Author> Authors { get; set; }
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -25,6 +26,19 @@ namespace api_rest.Persistence.Context
             (
                 new Category { Id = 100, Name = "Livros" }
             );
+
+            builder.Entity<Author>().ToTable("Authors");
+            builder.Entity<Author>().HasKey(a => a.Id);
+            builder.Entity<Author>().Property(a => a.Id).IsRequired().ValueGeneratedOnAdd();
+            builder.Entity<Author>().Property(a => a.Name).IsRequired().HasMaxLength(100);
+            builder.Entity<Author>().Property(a => a.Email).IsRequired().HasMaxLength(200);
+            builder.Entity<Author>().Property(a => a.Biography).HasMaxLength(1000);
+            builder.Entity<Author>().Property(a => a.BirthDate).IsRequired();
+            builder.Entity<Author>().Property(a => a.IsActive).IsRequired();
+            builder.Entity<Author>().HasMany(a => a.Products)
+                .WithOne(p => p.Author)
+                .HasForeignKey(p => p.AuthorId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             builder.Entity<Product>().ToTable("Products");
             builder.Entity<Product>().HasKey(p => p.Id);
@@ -50,7 +64,7 @@ namespace api_rest.Persistence.Context
                     Name = "Harry Potter",
                     QuantityInPackage = 5,
                     UnitOfBook = EUnitOfBook.fantasia,
-                    CategoryId = 101,
+                    CategoryId = 100,
                 }
             );
 
@@ -58,23 +72,7 @@ namespace api_rest.Persistence.Context
             builder.Entity<User>().HasKey(p => p.Id);
             builder.Entity<User>().Property(p => p.Id).IsRequired().ValueGeneratedOnAdd();
             builder.Entity<User>().Property(p => p.Login).IsRequired().HasMaxLength(50);
-            builder.Entity<User>().Property(p => p.Password).IsRequired().HasMaxLength(10);
-
-            builder.Entity<User>().HasData
-            (
-                new User
-                {
-                    Id = 100,
-                    Login = "admin@admin.com",
-                    Password = "123456",
-                },
-                new User
-                {
-                    Id = 101,
-                    Login = "Clauber",
-                    Password = "1234",
-                }
-            );
+            builder.Entity<User>().Property(p => p.Password).IsRequired().HasMaxLength(256);
         }
     }
 }

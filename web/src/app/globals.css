@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900;
+  }
+  h1 {
+    @apply text-2xl font-semibold;
+  }
+  h2 {
+    @apply text-lg font-semibold;
+  }
+  ul {
+    @apply list-disc pl-5;
+  }
+  ol {
+    @apply list-decimal pl-5;
+  }
+  a {
+    @apply text-indigo-700 underline underline-offset-2;
+  }
+  input:not([type="checkbox"]):not([type="hidden"]),
+  select,
+  textarea {
+    @apply block w-full rounded-md border border-slate-400 bg-white px-3 py-2 font-normal;
+  }
+  label {
+    @apply block text-sm font-medium;
+  }
+  fieldset {
+    @apply rounded-md border border-slate-300 p-4;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-indigo-600;
+  }
+}
+
+@layer components {
+  .stack {
+    @apply flex flex-col gap-4;
+  }
+  .row {
+    @apply flex flex-col gap-3 sm:flex-row sm:items-end sm:[&>label]:flex-1;
+  }
+  .check {
+    @apply flex items-center gap-2;
+  }
+  .card {
+    @apply rounded-lg border border-slate-200 bg-white p-4 shadow-sm;
+  }
+  .button {
+    @apply cursor-pointer self-start rounded-md bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800 disabled:opacity-60;
+  }
+  .button.secondary {
+    @apply border border-slate-400 bg-white text-slate-800 hover:bg-slate-100;
+  }
+  .button.danger {
+    @apply bg-red-700 hover:bg-red-800;
+  }
+  .muted {
+    @apply text-sm text-slate-600;
+  }
+  .alert {
+    @apply rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900;
+  }
+  .notice {
+    @apply rounded-md border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900;
+  }
+}

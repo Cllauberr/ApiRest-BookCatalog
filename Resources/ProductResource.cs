@@ -1,10 +1,11 @@
-﻿namespace api_rest.Resources;
+namespace api_rest.Resources;
 
-public class ProductResource
+/// <summary>Representa um produto ou livro retornado pela API.</summary>
+public sealed record ProductResource
 {
-    public int Id { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public int QuantityInPackage { get; set; }
-    public string UnitOfBook { get; set; } = string.Empty;
-    public CategoryResource Category { get; set; } = null!;
+    public int Id { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public int QuantityInPackage { get; init; }
+    public string UnitOfBook { get; init; } = string.Empty;
+    public CategoryResource Category { get; init; } = null!;
 }

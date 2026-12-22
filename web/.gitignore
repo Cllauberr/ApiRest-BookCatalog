@@ -1,0 +1,10 @@
+.next/
+node_modules/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+.env*
+# Recriado pelo `next dev`.
+AGENTS.md
+CLAUDE.md

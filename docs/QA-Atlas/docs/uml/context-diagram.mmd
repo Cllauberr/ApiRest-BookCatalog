@@ -1,0 +1,13 @@
+flowchart LR
+    Visitor[Visitante] --> FE[TESTALUME Frontend]
+    Member[Usuário registrado] --> FE
+    Contributor[Contribuidor] --> FE
+    Reviewer[Revisor] --> FE
+    Admin[Administrador] --> FE
+
+    FE -->|HTTPS REST JSON OpenAPI| API[TESTALUME Backend API]
+    API --> DB[(Banco relacional)]
+    API --> Identity[Identity & Access]
+    API --> Modules[10 módulos de conhecimento]
+    API --> External[Fontes externas autorizadas]
+    API --> Storage[(Armazenamento de artefatos)]

@@ -2,13 +2,14 @@
 
 namespace api_rest.Resources;
 
-public class AuthUserResource
+/// <summary>Credenciais utilizadas para autenticar um usuário.</summary>
+public sealed record AuthUserResource
 {
     [Required]
     [MaxLength(20)]
-    public string Login { get; set; } = string.Empty;
+    public string Login { get; init; } = string.Empty;
 
     [Required]
-    [MaxLength(10)]
-    public string Password { get; set; } = string.Empty;
+    [MaxLength(100)]
+    public string Password { get; init; } = string.Empty;
 }

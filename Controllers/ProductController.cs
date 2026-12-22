@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using api_rest.Mapping;
 using api_rest.Resources;
 using api_rest.Domain.Models;
 using api_rest.Domain.Helpers;
@@ -15,12 +15,10 @@ namespace api_rest.Controllers;
 public class ProductController : ControllerBase
 {
     private readonly IProductService _productService;
-    private readonly IMapper _mapper;
 
-    public ProductController(IProductService productService, IMapper mapper)
+    public ProductController(IProductService productService)
     {
         _productService = productService;
-        _mapper = mapper;
     }
 
     /// <summary>
@@ -30,46 +28,51 @@ public class ProductController : ControllerBase
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<ProductResource>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IEnumerable<ProductResource>> ListAsync()
+    public async Task<IEnumerable<ProductResource>> ListAsync(CancellationToken cancellationToken)
     {
-        var products = await _productService.ListAsync();
-        var resources = _mapper.Map<IEnumerable<Product>, IEnumerable<ProductResource>>(products);
-
-        return resources;
+        var products = await _productService.ListAsync(cancellationToken);
+        return products.Select(ApiMapper.ToResource);
     }
     
     /// <summary>
     /// Obtém um produto específico por ID
     /// </summary>
     /// <param name="id">ID do produto</param>
+    /// <param name="cancellationToken">Token para cancelar a operação.</param>
     /// <returns>Produto encontrado</returns>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(ProductResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> FindByIdAsync(int id)
+    public async Task<IActionResult> FindByIdAsync(int id, CancellationToken cancellationToken)
     {
-        var product = await _productService.FindByIdAsync(id);
+        var product = await _productService.FindByIdAsync(id, cancellationToken);
         if (product == null)
-            return NotFound();
+            return NotFound(new ProblemDetails
+            {
+                Status = StatusCodes.Status404NotFound,
+                Title = "Produto não encontrado",
+                Detail = $"Nenhum produto existe com o ID {id}.",
+                Instance = HttpContext.Request.Path
+            });
 
-        var resource = _mapper.Map<Product, ProductResource>(product);
-        return Ok(resource);
+        return Ok(ApiMapper.ToResource(product));
     }
 
     /// <summary>
     /// Busca produtos por tipo/gênero de livro
     /// </summary>
     /// <param name="bookType">Tipo do livro (1=Fantasia, 2=Romance, 3=Suspense)</param>
+    /// <param name="cancellationToken">Token para cancelar a operação.</param>
     /// <returns>Lista de produtos do tipo especificado</returns>
     [HttpGet("by-type/{bookType}")]
     [ProducesResponseType(typeof(IEnumerable<ProductResource>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IEnumerable<ProductResource>> FindByPlatformAsync(EUnitOfBook bookType)
+    public async Task<IEnumerable<ProductResource>> FindByPlatformAsync(
+        EUnitOfBook bookType,
+        CancellationToken cancellationToken)
     {
-        var products = await _productService.FindByPlatformAsync(bookType);
-        var resources = _mapper.Map<IEnumerable<Product>, IEnumerable<ProductResource>>(products);
-
-        return resources;
+        var products = await _productService.FindByPlatformAsync(bookType, cancellationToken);
+        return products.Select(ApiMapper.ToResource);
     }
 }

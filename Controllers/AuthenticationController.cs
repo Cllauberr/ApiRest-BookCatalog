@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using api_rest.Mapping;
 using api_rest.Util;
 using api_rest.Resources;
 using api_rest.Extensions;
@@ -16,13 +16,11 @@ namespace api_rest.Controllers;
 public class AuthenticationController : ControllerBase
 {
     private readonly IUserService _userService;
-    private readonly IMapper _mapper;
     private readonly IConfiguration _configuration;
 
-    public AuthenticationController(IUserService userService, IMapper mapper, IConfiguration configuration)
+    public AuthenticationController(IUserService userService, IConfiguration configuration)
     {
         _userService = userService;
-        _mapper = mapper;
         _configuration = configuration;
     }
 
@@ -30,6 +28,7 @@ public class AuthenticationController : ControllerBase
     /// Autentica um usuário e retorna um token JWT
     /// </summary>
     /// <param name="resource">Credenciais do usuário (login e senha)</param>
+    /// <param name="cancellationToken">Token para cancelar a operação.</param>
     /// <returns>Token JWT com prefixo Bearer se as credenciais forem válidas</returns>
     /// <response code="200">Login realizado com sucesso, retorna o token JWT completo com 'Bearer' prefix</response>
     /// <response code="400">Credenciais inválidas ou erro na validação</response>
@@ -44,37 +43,39 @@ public class AuthenticationController : ControllerBase
     [HttpPost("login")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult> VerifyLogin([FromBody] AuthUserResource resource)
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult> VerifyLogin(
+        [FromBody] AuthUserResource resource,
+        CancellationToken cancellationToken)
     {
-        try
-        {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState.GetErrorMessages());
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState.GetErrorMessages());
 
-            var user = _mapper.Map<AuthUserResource, User>(resource);
-            var result = await _userService.FirstOrDefaultAsync(user.Login, user.Password);
+        var user = ApiMapper.ToModel(resource);
+        var result = await _userService.FirstOrDefaultAsync(
+            user.Login,
+            user.Password,
+            cancellationToken);
 
-            if (result == null)
-                return BadRequest("!Aviso - Nome de usuário ou senha errado(s)!");
-
-            var token = CryptoFunctions.GenerateToken(_configuration, result);
-
-            return Ok(new
+        if (result == null)
+            return Unauthorized(new
             {
-                error = false,
-                result = new
-                {
-                    token = $"Bearer {token}",
-                    tokenType = "Bearer",
-                    expiresIn = 30 * 60, // 30 minutos em segundos
-                    user = new { result.Id, result.Login }
-                }
+                error = true,
+                message = "Login ou senha inválidos."
             });
-        }
-        catch (Exception)
+
+        var token = CryptoFunctions.GenerateToken(_configuration, result);
+
+        return Ok(new
         {
-            var message = "!Aviso - falha no login!";
-            return BadRequest(new { error = true, result = new { message } });
-        }
+            error = false,
+            result = new
+            {
+                token = $"Bearer {token}",
+                tokenType = "Bearer",
+                expiresIn = 30 * 60,
+                user = new { result.Id, result.Login }
+            }
+        });
     }
 }

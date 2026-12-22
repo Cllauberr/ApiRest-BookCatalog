@@ -5,6 +5,7 @@ using api_rest.Domain.Models;
 using api_rest.Domain.Services;
 using System.Collections.Generic;
 using api_rest.Domain.Repositories;
+using System.Threading;
 
 namespace api_rest.Services
 {
@@ -19,78 +20,51 @@ namespace api_rest.Services
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<IEnumerable<Category>> ListAsync()
+        public async Task<IEnumerable<Category>> ListAsync(CancellationToken cancellationToken)
         {
-            return await _categoryRepository.ListAsync();
+            return await _categoryRepository.ListAsync(cancellationToken);
         }
 
-        public async Task<Category?> FindByIdAsync(int id)
+        public async Task<Category?> FindByIdAsync(int id, CancellationToken cancellationToken)
         {
-            return await _categoryRepository.FindByIdAsync(id);
+            return await _categoryRepository.FindByIdAsync(id, cancellationToken);
         }
 
-        public async Task<IEnumerable<Category>> FindByNameAsync(string name)
+        public async Task<IEnumerable<Category>> FindByNameAsync(string name, CancellationToken cancellationToken)
         {
-            return await _categoryRepository.FindByNameAsync(name);
+            return await _categoryRepository.FindByNameAsync(name, cancellationToken);
         }
 
-        public async Task<CategoryResponse> SaveAsync(Category category)
+        public async Task<CategoryResponse> SaveAsync(Category category, CancellationToken cancellationToken)
         {
-            try
-            {
-                await _categoryRepository.AddAsync(category);
-                await _unitOfWork.CompleteAsync();
-
-                return new CategoryResponse(category);
-            }
-            catch (Exception ex)
-            {
-                // Do some logging stuff
-                return new CategoryResponse($"An error occurred when saving the category: {ex.Message}");
-            }
+            await _categoryRepository.AddAsync(category, cancellationToken);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            return new CategoryResponse(category);
         }
 
-        public async Task<CategoryResponse> UpdateAsync(int id, Category category)
+        public async Task<CategoryResponse> UpdateAsync(int id, Category category, CancellationToken cancellationToken)
         {
-            var existingCategory = await _categoryRepository.FindByIdAsync(id);
+            var existingCategory = await _categoryRepository.FindByIdAsync(id, cancellationToken);
 
             if (existingCategory == null)
                 return new CategoryResponse("Category not found.");
 
             existingCategory.Name = category.Name;
-
-            try
-            {
-                _categoryRepository.Update(existingCategory);
-                await _unitOfWork.CompleteAsync();
-
-                return new CategoryResponse(existingCategory);
-            }
-            catch (Exception ex)
-            {
-                // Do some logging stuff
-                return new CategoryResponse($"An error occurred when updating the category: {ex.Message}");
-            }
+            _categoryRepository.Update(existingCategory);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            return new CategoryResponse(existingCategory);
         }
 
-        public async Task<CategoryResponse> DeleteAsync(int id)
+        public async Task<CategoryResponse> DeleteAsync(int id, CancellationToken cancellationToken)
         {
-            var existingCategory = await _categoryRepository.FindByIdAsync(id);
+            var existingCategory = await _categoryRepository.FindByIdAsync(id, cancellationToken);
 
             if (existingCategory == null)
                 return new CategoryResponse("Category not found.");
 
-            try
-            {
-                _categoryRepository.Remove(existingCategory);
-                await _unitOfWork.CompleteAsync();
-
-                return new CategoryResponse(existingCategory);
-            }
-            catch (Exception ex)
-            {
-                return new CategoryResponse($"An error occurred when deleting the category: {ex.Message}");
-            }
+            _categoryRepository.Remove(existingCategory);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            return new CategoryResponse(existingCategory);
         }
 
     }

@@ -1,0 +1,27 @@
+flowchart TB
+    Browser[Navegador] --> Web[Frontend Next.js]
+    Web -->|REST JSON OpenAPI| API[ASP.NET Core API]
+    API --> Identity[Identity]
+    API --> Catalog[Catalog Core]
+    API --> Search[Search]
+    API --> Moderation[Moderation]
+    API --> Taxonomy[Taxonomy]
+    API --> Relationships[Relationships]
+    API --> Versioning[Versioning]
+    API --> Provenance[Provenance]
+    API --> Favorites[Favorites / Feedback]
+
+    Identity --> DB[(Banco relacional)]
+    Catalog --> DB
+    Search --> DB
+    Moderation --> DB
+    Taxonomy --> DB
+    Relationships --> DB
+    Versioning --> DB
+    Provenance --> DB
+    Favorites --> DB
+
+    Catalog --> Modules[10 módulos]
+    Web --> CDN[CDN ou hosting estático conforme Next.js]
+    Search -. índice futuro .-> SearchIndex[(Search Index)]
+    API --> Storage[(Object Storage)]

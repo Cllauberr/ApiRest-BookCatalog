@@ -4,6 +4,7 @@ using api_rest.Domain.Models;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.Extensions.Configuration;
+using System.Security.Claims;
 
 namespace api_rest.Util;
 
@@ -19,11 +20,20 @@ public class CryptoFunctions
 
         var tokenExpireTimeString = configuration["TokenExpireTimeLapse"] ?? "30";
         int tokenExpireTimeLapse = int.Parse(tokenExpireTimeString);
+        var now = DateTime.UtcNow;
 
         var token = new JwtSecurityToken(
             issuer: configuration["Issuer"],
             audience: configuration["Audience"],
-            expires: DateTime.Now.AddMinutes(tokenExpireTimeLapse),
+            claims:
+            [
+                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+                new Claim(JwtRegisteredClaimNames.UniqueName, user.Login),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new Claim(JwtRegisteredClaimNames.Iat, EpochTime.GetIntDate(now).ToString(), ClaimValueTypes.Integer64)
+            ],
+            notBefore: now,
+            expires: now.AddMinutes(tokenExpireTimeLapse),
             signingCredentials: creds);
 
         return new JwtSecurityTokenHandler().WriteToken(token);
