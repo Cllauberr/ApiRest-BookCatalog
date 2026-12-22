@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph Frontend
+        Pages[Pages / Routes]
+        Components[Shared Components]
+        Modules[Module Features]
+        Services[API Services]
+        Types[Generated/Typed Contracts]
+        Pages --> Components
+        Pages --> Modules
+        Modules --> Components
+        Modules --> Services
+        Services --> Types
+    end
+
+    subgraph Backend
+        Controllers[API Controllers]
+        Application[Application Use Cases]
+        Domain[Domain]
+        Infrastructure[Infrastructure]
+        ModulesBackend[Module Implementations]
+
+        Controllers --> Application
+        Application --> Domain
+        Application --> ModulesBackend
+        ModulesBackend --> Domain
+        Infrastructure --> Domain
+    end
+
+    Services -->|HTTPS REST JSON| Controllers

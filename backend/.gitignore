@@ -1,0 +1,13 @@
+obj/
+bin/
+.vs/
+.vscode/
+
+# SQLite local database
+*.db
+*.db-shm
+*.db-wal
+
+# Local environment secrets
+.env
+appsettings.*.Local.json

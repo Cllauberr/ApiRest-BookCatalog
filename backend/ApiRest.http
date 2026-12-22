@@ -1,0 +1,60 @@
+@baseUrl = http://localhost:5000
+# Defina estas variáveis fora do repositório (arquivo .env ou ambiente do cliente HTTP).
+@login = {{$dotenv LEGACY_LOGIN}}
+@password = {{$dotenv LEGACY_PASSWORD}}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/Authentication/login
+Content-Type: application/json
+
+{
+  "login": "{{login}}",
+  "password": "{{password}}"
+}
+
+### Listar categorias
+GET {{baseUrl}}/api/Category
+Authorization: {{login.response.body.$.result.token}}
+
+### Obter categoria por ID
+GET {{baseUrl}}/api/Category/100
+Authorization: {{login.response.body.$.result.token}}
+
+### Buscar categorias por nome
+GET {{baseUrl}}/api/Category/search/Livros
+Authorization: {{login.response.body.$.result.token}}
+
+### Criar categoria
+POST {{baseUrl}}/api/Category
+Authorization: {{login.response.body.$.result.token}}
+Content-Type: application/json
+
+{
+  "name": "Categoria HTTP"
+}
+
+### Atualizar categoria
+PUT {{baseUrl}}/api/Category/100
+Authorization: {{login.response.body.$.result.token}}
+Content-Type: application/json
+
+{
+  "name": "Livros Atualizados"
+}
+
+### Remover categoria inexistente
+DELETE {{baseUrl}}/api/Category/999999
+Authorization: {{login.response.body.$.result.token}}
+
+### Listar produtos
+GET {{baseUrl}}/api/Product
+Authorization: {{login.response.body.$.result.token}}
+
+### Obter produto por ID
+GET {{baseUrl}}/api/Product/100
+Authorization: {{login.response.body.$.result.token}}
+
+### Buscar produtos por gênero
+GET {{baseUrl}}/api/Product/by-type/romance
+Authorization: Bearer {{login.response.body.$.result.token}}

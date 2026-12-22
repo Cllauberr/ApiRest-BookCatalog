@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Frontend build
+frontend/build/
+
+# .NET build outputs
+bin/
+obj/
+
+# SQLite local artifacts
+*.db
+*.db-shm
+*.db-wal
+
+# Local secrets
+.env
+.env.*
+appsettings.*.Local.json
+
+# IDE
+.vscode/
+.vs/
+*.user

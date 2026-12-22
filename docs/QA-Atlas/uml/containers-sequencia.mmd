@@ -1,0 +1,18 @@
+flowchart TB
+    Browser[Browser] --> FE[Frontend independente]
+    FE -->|HTTPS REST JSON| API[ASP.NET Core API]
+    API --> Identity[Identity & Access]
+    API --> Catalog[Catalog Core]
+    API --> Search[Discovery & Search]
+    API --> Moderation[Moderation & Publishing]
+    API --> Favorites[Favorites & Collections]
+    Catalog --> Domain[Domain by modules]
+    Identity --> DB[(Relational Database)]
+    Catalog --> DB
+    Search --> DB
+    Moderation --> DB
+    Favorites --> DB
+    Catalog --> Storage[(Object Storage)]
+    Worker[Background Worker] --> Moderation
+    Worker --> Search
+    Worker --> External[Authorized External Sources]

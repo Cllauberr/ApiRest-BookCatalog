@@ -1,0 +1,14 @@
+flowchart TB
+    Internet[Usuários] --> CDN[CDN / Hosting do Frontend]
+    CDN --> Frontend[Next.js Deploy]
+    Internet --> Frontend
+    Frontend -->|HTTPS REST| Gateway[API Gateway ou endpoint público]
+    Gateway --> API[ASP.NET Core Deploy]
+    API --> DB[(Banco relacional)]
+    API --> Storage[(Object Storage)]
+    API --> Secrets[Secret Manager]
+    API --> Obs[Logs, métricas e tracing]
+    Worker[Worker opcional] --> DB
+    Worker --> Storage
+    Worker --> Obs
+    Worker --> External[Fontes externas autorizadas]

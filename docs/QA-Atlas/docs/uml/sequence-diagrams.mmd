@@ -1,0 +1,57 @@
+sequenceDiagram
+    actor User as Usuário
+    participant FE as Frontend
+    participant API as API
+    participant Search as Search
+    participant DB as Banco
+
+    User->>FE: Termo e filtros
+    FE->>API: GET /resources/search
+    API->>API: Valida input e autorização
+    API->>Search: Executa consulta
+    Search->>DB: Pesquisa recursos publicados
+    DB-->>Search: Recursos compatíveis
+    Search-->>API: Resultado paginado
+    API-->>FE: 200 OK
+    FE-->>User: Apresenta resultados
+
+sequenceDiagram
+    actor Contributor as Contribuidor
+    participant FE as Frontend
+    participant API as API
+    participant App as Application
+    participant Validator as Validators
+    participant DB as Banco
+
+    Contributor->>FE: Envia recurso
+    FE->>API: POST /resources
+    API->>App: CreateResource
+    App->>Validator: Valida conteúdo do módulo
+    Validator-->>App: Resultado
+    App->>DB: Persiste rascunho
+    DB-->>App: ResourceId
+    App-->>API: Resultado
+    API-->>FE: 201 Created
+
+sequenceDiagram
+    actor Reviewer as Revisor
+    participant FE as Frontend
+    participant API as API
+    participant App as Application
+    participant DB as Banco
+
+    Reviewer->>FE: Consulta fila
+    FE->>API: GET /moderation
+    API->>App: ListPending
+    App->>DB: Consulta pendências
+    DB-->>App: Itens
+    App-->>API: ReviewPackage
+    API-->>FE: 200 OK
+
+    Reviewer->>FE: Aprova recurso
+    FE->>API: POST /moderation/{id}/decision
+    API->>App: RecordDecision
+    App->>DB: Versão + decisão + estado
+    DB-->>App: Resultado
+    App-->>API: Resultado
+    API-->>FE: 200 OK

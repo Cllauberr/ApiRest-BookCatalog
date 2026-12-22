@@ -1,0 +1,52 @@
+name: Backend CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: testalume_integration_tests
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d testalume_integration_tests"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore ./tests/Testalume.UnitTests/Testalume.UnitTests.csproj
+        working-directory: backend
+
+      - name: Restore integration test dependencies
+        run: dotnet restore ./tests/Testalume.IntegrationTests/Testalume.IntegrationTests.csproj
+        working-directory: backend
+
+      - name: Run unit tests
+        run: dotnet test ./tests/Testalume.UnitTests/Testalume.UnitTests.csproj --configuration Release --no-restore
+        working-directory: backend
+
+      - name: Run PostgreSQL integration tests
+        run: dotnet test ./tests/Testalume.IntegrationTests/Testalume.IntegrationTests.csproj --configuration Release --no-restore
+        working-directory: backend
+        env:
+          TESTALUME_TEST_DATABASE_CONNECTIONSTRING: Host=localhost;Port=5432;Database=testalume_integration_tests;Username=postgres;Password=postgres

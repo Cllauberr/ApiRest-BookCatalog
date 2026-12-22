@@ -1,0 +1,16 @@
+flowchart LR
+    TC[TestCase Library] --> SV[SchemaVault]
+    TC --> DF[DataForge]
+    TC --> EA[Error Atlas]
+    WH[Webhook Atlas] --> SV
+    WH --> SH[Sandbox Hunter]
+    WH --> EA
+    SV --> TC
+    SV --> PR[Pipeline Recipes]
+    DF --> TC
+    BM[BrowserMatrix] --> TC
+    AA[A11y Atlas] --> TC
+    IM[Integration Map] --> WH
+    IM --> SH
+    IM --> SV
+    PR --> TC

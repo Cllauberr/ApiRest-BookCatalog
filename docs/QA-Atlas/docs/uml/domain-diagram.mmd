@@ -1,0 +1,61 @@
+classDiagram
+    direction LR
+
+    class CatalogResource {
+      +Guid Id
+      +ResourceType Type
+      +string Slug
+      +string Title
+      +ResourceStatus Status
+      +Visibility Visibility
+      +Guid CurrentVersionId
+      +DateTimeOffset LastVerifiedAt
+      +DateTimeOffset ReviewDueAt
+    }
+
+    class ResourceVersion {
+      +Guid Id
+      +Guid ResourceId
+      +int VersionNumber
+      +string ChangeSummary
+      +string ContentHash
+    }
+
+    class Category
+    class Tag
+    class EvidenceSource
+    class ResourceEvidence
+    class ResourceRelation
+    class ReviewRecord
+    class Favorite
+    class Collection
+    class TestCaseContent
+    class SandboxProfile
+    class ErrorKnowledge
+    class WebhookEvent
+    class DataRecipe
+    class BrowserCapability
+    class SchemaArtifact
+    class PipelineRecipe
+    class AccessibilityPattern
+    class IntegrationDefinition
+
+    CatalogResource "1" --> "many" ResourceVersion : versions
+    CatalogResource "many" --> "many" Category : classified
+    CatalogResource "many" --> "many" Tag : tagged
+    CatalogResource "1" --> "many" ResourceEvidence : evidenced
+    EvidenceSource "1" --> "many" ResourceEvidence : cited
+    CatalogResource "1" --> "many" ResourceRelation : related
+    CatalogResource "1" --> "many" ReviewRecord : reviewed
+    CatalogResource "1" --> "many" Favorite : favorited
+    Collection "many" --> "many" CatalogResource : contains
+    CatalogResource "1" *-- "0..1" TestCaseContent
+    CatalogResource "1" *-- "0..1" SandboxProfile
+    CatalogResource "1" *-- "0..1" ErrorKnowledge
+    CatalogResource "1" *-- "0..1" WebhookEvent
+    CatalogResource "1" *-- "0..1" DataRecipe
+    CatalogResource "1" *-- "0..1" BrowserCapability
+    CatalogResource "1" *-- "0..1" SchemaArtifact
+    CatalogResource "1" *-- "0..1" PipelineRecipe
+    CatalogResource "1" *-- "0..1" AccessibilityPattern
+    CatalogResource "1" *-- "0..1" IntegrationDefinition
