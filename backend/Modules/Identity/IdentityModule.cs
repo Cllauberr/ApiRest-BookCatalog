@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
+using api_rest.Modules.Authorization;
 using api_rest.Modules.Identity.Domain;
 using api_rest.Persistence.Context;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -22,6 +23,8 @@ public static class CurrentUser
     public static Guid SessionId(this ClaimsPrincipal principal) => Guid.Parse(principal.FindFirstValue("sid")!);
 
     public static bool MfaSatisfied(this ClaimsPrincipal principal) => principal.HasClaim(MfaClaim, "true");
+
+    public static Actor Actor(this ClaimsPrincipal principal) => new(principal.Id(), principal.MfaSatisfied());
 
     // O token só é aceito enquanto a sessão correspondente continuar válida.
     internal static async Task ValidateSessionAsync(TokenValidatedContext context)

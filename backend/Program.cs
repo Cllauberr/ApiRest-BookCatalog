@@ -1,6 +1,7 @@
 using api_rest.Infrastructure.Api;
 using api_rest.Modules.Authorization;
 using api_rest.Modules.Identity;
+using api_rest.Modules.Library;
 using api_rest.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
@@ -29,6 +30,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddIdentityModule(builder.Configuration, builder.Environment);
 builder.Services.AddScoped<IAccessService, AccessService>();
 builder.Services.AddScoped<GrantService>();
+builder.Services.AddLibraryModule();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -71,7 +73,7 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapControllers();
+app.MapControllers().RequireAuthorization();
 
 app.Run();
 

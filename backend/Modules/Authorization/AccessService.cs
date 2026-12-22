@@ -4,6 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace api_rest.Modules.Authorization;
 
+/// <summary>Usuário autenticado que executa uma operação.</summary>
+public sealed record Actor(Guid Id, bool MfaSatisfied);
+
 /// <summary>Módulos em que um usuário pode exercer uma permissão.</summary>
 public sealed record ModuleScope(bool Global, IReadOnlyList<string> Modules)
 {
@@ -16,15 +19,15 @@ public sealed record ModuleScope(bool Global, IReadOnlyList<string> Modules)
 
 public interface IAccessService
 {
-    Task<ModuleScope> ScopeAsync(Guid userId, bool mfaSatisfied, string permission, CancellationToken cancellationToken);
+    Task<ModuleScope> ScopeAsync(Actor actor, string permission, CancellationToken cancellationToken);
 }
 
 /// <summary>Consulta a fonte canônica a cada operação; não há cache de concessões.</summary>
 public sealed class AccessService(AppDbContext context) : IAccessService
 {
-    public async Task<ModuleScope> ScopeAsync(
-        Guid userId, bool mfaSatisfied, string permission, CancellationToken cancellationToken)
+    public async Task<ModuleScope> ScopeAsync(Actor actor, string permission, CancellationToken cancellationToken)
     {
+        var (userId, mfaSatisfied) = actor;
         var assignments = context.ScopedRoleAssignments
             .AsNoTracking()
             .Where(assignment => assignment.UserId == userId && assignment.RevokedAt == null);

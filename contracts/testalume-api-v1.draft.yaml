@@ -393,13 +393,16 @@ paths:
       summary: Listar categorias publicáveis
       security: []
       x-gate: 1
-      x-authorization: { permission: resource.read.published, rules: "Somente categorias publicáveis." }
+      x-authorization: { permission: resource.read.published, rules: "Somente categorias publicáveis; includeUnpublished exige taxonomy.manage. Recursos em categoria não publicável saem do catálogo público." }
       parameters:
         - { $ref: '#/components/parameters/Page' }
         - { $ref: '#/components/parameters/PageSize' }
+        - { name: includeUnpublished, in: query, schema: { type: boolean, default: false } }
       responses:
         '200': { description: Categorias., content: { application/json: { schema: { $ref: '#/components/schemas/CategoryPage' } } } }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
     post:
       tags: [Taxonomy]
