@@ -1,6 +1,8 @@
+using api_rest.Modules.Identity;
 using api_rest.Persistence.Context;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -11,12 +13,18 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public string ConnectionString { get; } = TestDatabase.ConnectionString();
 
+    public RecordingEmailSender Emails { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
         builder.UseSetting("TESTALUME_DATABASE_CONNECTIONSTRING", ConnectionString);
         builder.UseSetting("SecurityKey", new string('t', 48));
+        builder.UseSetting("RateLimiting:IdentityPerMinute", IdentityRequestsPerMinute.ToString());
+        builder.ConfigureTestServices(services => services.AddSingleton<IAccountEmailSender>(Emails));
     }
+
+    protected virtual int IdentityRequestsPerMinute => 100_000;
 
     public virtual async Task InitializeAsync()
     {

@@ -445,8 +445,8 @@ paths:
       summary: Registrar conta
       security: []
       x-gate: 2
-      x-authorization: { permission: null, rules: "Anônimo com rate limit; resposta genérica." }
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Credentials' } } } }
+      x-authorization: { permission: null, rules: "Anônimo com rate limit; resposta genérica; a senha só é definida na confirmação." }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EmailRequest' } } } }
       responses:
         '202': { description: Pedido aceito. }
         '400': { $ref: '#/components/responses/BadRequest' }
@@ -459,8 +459,8 @@ paths:
       summary: Confirmar e-mail
       security: []
       x-gate: 2
-      x-authorization: { permission: null, rules: "Token de uso único; concede Member." }
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TokenRequest' } } } }
+      x-authorization: { permission: null, rules: "Token de uso único; define a senha e concede Member." }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EmailConfirmationRequest' } } } }
       responses:
         '204': { description: E-mail confirmado. }
         '400': { $ref: '#/components/responses/BadRequest' }
@@ -906,18 +906,20 @@ components:
       additionalProperties: false
       required: [email, password]
       properties:
-        email: { type: string, format: email, maxLength: 254 }
-        password: { type: string, format: password, minLength: 12, maxLength: 128 }
+        email: { type: string, maxLength: 254 }
+        password: { type: string, format: password, maxLength: 128 }
     EmailRequest:
       type: object
       additionalProperties: false
       required: [email]
       properties: { email: { type: string, format: email, maxLength: 254 } }
-    TokenRequest:
+    EmailConfirmationRequest:
       type: object
       additionalProperties: false
-      required: [token]
-      properties: { token: { type: string, maxLength: 2048 } }
+      required: [token, password]
+      properties:
+        token: { type: string, maxLength: 2048 }
+        password: { type: string, format: password, minLength: 12, maxLength: 128 }
     RefreshRequest:
       type: object
       additionalProperties: false

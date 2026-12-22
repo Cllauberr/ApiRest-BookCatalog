@@ -1,18 +1,15 @@
-﻿using Microsoft.EntityFrameworkCore;
-using api_rest.Persistence.Context;
-using api_rest.Modules.Catalog;
-using api_rest.Modules.Identity;
-using Microsoft.OpenApi.Models;
-using Swashbuckle.AspNetCore.SwaggerUI;
 using api_rest.Infrastructure.Api;
-using System.Reflection;
+using api_rest.Modules.Authorization;
+using api_rest.Modules.Identity;
+using api_rest.Persistence.Context;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApiConventions();
 
-// Database
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     var connectionString = builder.Configuration["TESTALUME_DATABASE_CONNECTIONSTRING"]
@@ -29,100 +26,49 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(postgresConnectionString);
 });
 
-builder.Services.AddCatalogModule();
-builder.Services.AddIdentityModule(builder.Configuration);
+builder.Services.AddIdentityModule(builder.Configuration, builder.Environment);
+builder.Services.AddScoped<IAccessService, AccessService>();
+builder.Services.AddScoped<GrantService>();
 
-// Swagger/OpenAPI
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(c =>
+builder.Services.AddSwaggerGen(options =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "TESTALUME API", Version = "v1" });
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        Title = "API REST - Catálogo de Livros",
-        Version = "v1",
-        Description = "Uma API REST para gerenciamento de catálogo de livros desenvolvida em .NET 8",
-        Contact = new OpenApiContact
-        {
-            Name = "Clauber",
-            Email = "clauber@exemplo.com"
-        },
-        License = new OpenApiLicense
-        {
-            Name = "MIT",
-            Url = new Uri("https://opensource.org/licenses/MIT")
-        }
-    });
-
-    // Configuração para JWT Bearer
-    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-    {
-        Description = "Informe o token JWT retornado pelo endpoint de login.",
         Name = "Authorization",
         In = ParameterLocation.Header,
         Type = SecuritySchemeType.Http,
         Scheme = "bearer",
         BearerFormat = "JWT"
     });
-
-    c.AddSecurityRequirement(new OpenApiSecurityRequirement()
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
         {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
+            new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" } },
             new List<string>()
         }
     });
-
-    // Adiciona exemplos de servidor
-    c.AddServer(new OpenApiServer
-    {
-        Url = "http://localhost:5000",
-        Description = "Servidor de Desenvolvimento (HTTP)"
-    });
-
-    c.AddServer(new OpenApiServer
-    {
-        Url = "https://localhost:5001",
-        Description = "Servidor de Desenvolvimento (HTTPS)"
-    });
-
-    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
-    if (File.Exists(xmlPath))
-    {
-        c.IncludeXmlComments(xmlPath);
-    }
 });
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-app.UseSwagger(c =>
+if (await AdminCli.TryRunAsync(app.Services, args))
 {
-    c.RouteTemplate = "swagger/{documentName}/swagger.json";
-});
-
-app.UseSwaggerUI(c =>
-{
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "API REST - Catálogo de Livros v1");
-    c.RoutePrefix = string.Empty; // Para abrir Swagger na raiz (http://localhost:5000)
-    c.DisplayRequestDuration();
-    c.EnableDeepLinking();
-    c.EnableFilter();
-    c.ShowExtensions();
-    c.EnableValidator();
-    c.SupportedSubmitMethods(SubmitMethod.Get, SubmitMethod.Post, SubmitMethod.Put, SubmitMethod.Delete, SubmitMethod.Patch);
-});
+    return;
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
