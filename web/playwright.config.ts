@@ -26,8 +26,9 @@ export default defineConfig({
   },
   webServer: [
     {
+      // O build restaura os pacotes, necessário em um clone limpo.
       command:
-        "dotnet ef database update --project api_rest.csproj && dotnet run --project api_rest.csproj --no-launch-profile --urls http://localhost:5099",
+        "dotnet build api_rest.csproj && dotnet ef database update --no-build --project api_rest.csproj && dotnet run --no-build --project api_rest.csproj --no-launch-profile --urls http://localhost:5099",
       cwd: "../backend",
       url: "http://localhost:5099/swagger/v1/swagger.json",
       env: apiEnvironment,
